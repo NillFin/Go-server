@@ -1,0 +1,37 @@
+services:
+  server:
+    build:
+      context: ./server
+    container_name: go-server
+    ports:
+      - "8000:8000"
+    networks:
+      - go_net
+
+  client1:
+    build:
+      context: ./client
+    container_name: go-client1
+    depends_on:
+      - server
+    networks:
+      - go_net
+    stdin_open: true
+    tty: true
+    command: ["go-server", "8000"]
+
+  client2:
+    build:
+      context: ./client
+    container_name: go-client2
+    depends_on:
+      - server
+    networks:
+      - go_net
+    stdin_open: true      	# Чтобы можно было вводить команды вручную
+    tty: true 		  	# Чтобы не закрывался терминал
+    command: ["go-server", "8000"]
+
+networks:
+  go_net:
+    driver: bridge
